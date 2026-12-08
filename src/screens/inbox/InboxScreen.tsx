@@ -32,6 +32,7 @@ import { selectSortOrder } from '@/store/notification/notificationFilterSlice';
 import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 import { EmptyStateIcon, NotificationPaneEmptyIcon } from '@/svg-icons';
 import { InboxSortTypes } from '@/store/notification/notificationTypes';
+import { IS_WEB_PREVIEW } from '@/config/webPreview';
 
 const AnimatedFlashlist = Animated.createAnimatedComponent(FlashList<Notification>);
 
@@ -68,6 +69,7 @@ const InboxList = ({
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    if (IS_WEB_PREVIEW) return;
     if (previousSortOrder.current !== sortOrder) {
       previousSortOrder.current = sortOrder;
       clearAndFetchNotifications(sortOrder);
@@ -88,6 +90,7 @@ const InboxList = ({
 
   // Refetch when the active account changes.
   useEffect(() => {
+    if (IS_WEB_PREVIEW) return;
     clearAndFetchNotifications(sortOrder);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);

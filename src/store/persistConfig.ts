@@ -5,6 +5,7 @@ import { getStoredState, persistReducer, type PersistedState } from 'redux-persi
 import authSlice from '@/store/auth/authSlice';
 import settingsSlice from '@/store/settings/settingsSlice';
 import { repairPersistedWebSocketUrl } from '@/store/settings/settingsUtils';
+import { IS_WEB_PREVIEW } from '@/config/webPreview';
 
 export const ROOT_PERSIST_KEY = 'Root';
 export const ROOT_PERSIST_VERSION = 2;
@@ -78,7 +79,9 @@ const persistSessionReducer = <S>(
       key,
       storage: AsyncStorage,
       getStoredState: async config =>
-        ((await getStoredState(config)) ?? (await readSliceFromRoot(key))) as PersistedState,
+        (IS_WEB_PREVIEW && key === 'auth'
+          ? undefined
+          : ((await getStoredState(config)) ?? (await readSliceFromRoot(key)))) as PersistedState,
       migrate: async state => (state ? (repair(state as S) as S & PersistedState) : state),
     },
     reducer,

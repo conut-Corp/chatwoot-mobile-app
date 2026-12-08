@@ -3,6 +3,7 @@ import { authActions } from './authActions';
 import { User } from '@/types/User';
 import type { WorkPreferences } from '@/types/common/AvailabilityStatus';
 import { AuthHeaders, VerificationChannel } from './authTypes';
+import { IS_WEB_PREVIEW } from '@/config/webPreview';
 export interface AuthState {
   user: User | null;
   accessToken: string | null;
@@ -16,15 +17,50 @@ export interface AuthState {
   mfaToken: string | null;
   verificationChannel: VerificationChannel | null;
 }
+const previewUser: User = {
+  id: 1,
+  name: 'Web Preview User',
+  account_id: 1,
+  accounts: [{
+    id: 1,
+    name: 'Preview Workspace',
+    role: 'administrator',
+    status: 'active',
+    availability: 'online',
+    availability_status: 'online',
+    active_at: new Date().toISOString(),
+    auto_offline: false,
+    permissions: [
+      'administrator',
+      'agent',
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+    ],
+  }],
+  email: 'preview@localhost',
+  pubsub_token: '',
+  avatar_url: '',
+  available_name: 'Web Preview User',
+  role: 'administrator',
+  identifier_hash: '',
+  availability: 'online',
+  thumbnail: '',
+  availability_status: 'online',
+  type: 'user',
+};
+
 const initialState: AuthState = {
-  user: null,
-  accessToken: null,
+  user: IS_WEB_PREVIEW ? previewUser : null,
+  accessToken: IS_WEB_PREVIEW ? 'web-preview-token' : null,
   uiFlags: {
     isLoggingIn: false,
     isResettingPassword: false,
     isVerifyingMfa: false,
   },
-  headers: null,
+  headers: IS_WEB_PREVIEW
+    ? { 'access-token': '', uid: previewUser.email, client: 'web-preview' }
+    : null,
   error: null,
   mfaToken: null,
   verificationChannel: null,

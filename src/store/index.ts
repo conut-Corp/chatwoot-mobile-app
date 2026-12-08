@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { configureStore, ThunkAction, Action, Middleware, AnyAction } from '@reduxjs/toolkit';
 import {
   persistStore,
@@ -25,7 +26,7 @@ import {
 } from './persistConfig';
 
 // Disable this in testing environment
-const shouldLoadDebugger = __DEV__ && !process.env.JEST_WORKER_ID;
+const shouldLoadDebugger = __DEV__ && Platform.OS !== 'web' && !process.env.JEST_WORKER_ID;
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const reactotronInstance = shouldLoadDebugger ? require('../../ReactotronConfig').default : null;
 

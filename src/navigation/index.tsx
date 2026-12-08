@@ -1,5 +1,5 @@
 import React, { useCallback, useRef } from 'react';
-import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, StyleSheet, View } from 'react-native';
 import {
   getMessaging,
   getInitialNotification,
@@ -33,11 +33,13 @@ import { SsoUtils } from '@/utils/ssoUtils';
 import { useAppDispatch } from '@/hooks';
 import { APP_FONTS } from '@/theme/fonts';
 
-setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
-  // Native code already handles call pushes.
-  if (isCallPush(remoteMessage.data)) return;
-  console.log('Message handled in the background!', remoteMessage);
-});
+if (Platform.OS !== 'web') {
+  setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
+    // Native code already handles call pushes.
+    if (isCallPush(remoteMessage.data)) return;
+    console.log('Message handled in the background!', remoteMessage);
+  });
+}
 
 export const AppNavigationContainer = () => {
   const tailwind = useTailwind();
@@ -131,7 +133,7 @@ export const AppNavigationContainer = () => {
       }
 
       // getInitialNotification: When the application is opened from a quit state.
-      const message = await getInitialNotification(getMessaging());
+      const message = Platform.OS !== 'web' ? await getInitialNotification(getMessaging()) : null;
       if (message) {
         const notification = findNotificationFromFCM({ message });
         if (notification) {
@@ -165,7 +167,9 @@ export const AppNavigationContainer = () => {
       const subscription = Linking.addEventListener('url', onReceiveURL);
 
       //onNotificationOpenedApp: When the application is running, but in the background.
-      const unsubscribeNotification = onNotificationOpenedApp(getMessaging(), message => {
+      const unsubscribeNotification =
+        Platform.OS !== 'web'
+          ? onNotificationOpenedApp(getMessaging(), message => {
         if (message) {
           const notification = findNotificationFromFCM({ message });
           if (notification) {
@@ -181,7 +185,8 @@ export const AppNavigationContainer = () => {
             }
           }
         }
-      });
+            })
+          : () => undefined;
 
       return () => {
         subscription.remove();

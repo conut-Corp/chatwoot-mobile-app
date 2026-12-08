@@ -7,16 +7,7 @@ export function getBaseViews() {
   let View;
   let TextAncestor;
 
-  if (process.env.NODE_ENV !== 'test') {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    View = require('react-native/Libraries/Components/View/ViewNativeComponent').default;
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    TextAncestor = require('react-native/Libraries/Text/TextAncestor');
-  }
-
-  if (!View) {
-    View = native.View || native.default.View;
-  }
+  View = native.View || native.default.View;
 
   return {
     View,
