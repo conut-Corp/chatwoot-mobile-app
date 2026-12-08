@@ -1,5 +1,5 @@
 import React, { createContext, PropsWithChildren, useContext, useLayoutEffect } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { Appearance, Platform, useColorScheme } from 'react-native';
 import { useAppSelector } from '@/hooks';
 import { selectTheme } from '@/store/settings/settingsSelectors';
 
@@ -12,6 +12,7 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
     preference === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : preference;
 
   useLayoutEffect(() => {
+    if (Platform.OS === 'web') return undefined;
     Appearance.setColorScheme(preference === 'system' ? 'unspecified' : preference);
     return () => Appearance.setColorScheme('unspecified');
   }, [preference]);

@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/react-native';
-import { AppRegistry, Platform } from 'react-native';
+import { AppRegistry, Platform } from './src/platform/appRegistry';
 
 import Constants from 'expo-constants';
 import App from './src/app';
@@ -29,7 +29,7 @@ if (!__DEV__) {
   });
 }
 
-if (__DEV__) {
+if (__DEV__ && Platform.OS !== 'web') {
   // eslint-disable-next-line
   require('./ReactotronConfig');
 }
