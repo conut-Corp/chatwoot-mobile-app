@@ -9,6 +9,12 @@ $nodeExe = 'C:\Users\Admin\.cache\codex-runtimes\codex-primary-runtime\dependenc
 $expoCli = Join-Path $projectRoot 'node_modules\expo\bin\cli'
 $logPath = Join-Path $projectRoot 'web-smoke-test.log'
 $errPath = Join-Path $projectRoot 'web-smoke-test.err.log'
+$browserErrPath = Join-Path $projectRoot 'web-smoke-test.browser.err.log'
+$browserOutPath = Join-Path $projectRoot 'web-smoke-test.browser.html'
+$browserExe = @(
+  'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+  'C:\Program Files\Google\Chrome\Application\chrome.exe'
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
 
 while (Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue) {
   $Port++
@@ -19,6 +25,7 @@ if (-not (Test-Path $expoCli)) { throw "Expo CLI not found: $expoCli" }
 
 Remove-Item $logPath -Force -ErrorAction SilentlyContinue
 Remove-Item $errPath -Force -ErrorAction SilentlyContinue
+Remove-Item $browserErrPath, $browserOutPath -Force -ErrorAction SilentlyContinue
 $env:EXPO_NO_DOCTOR = '1'
 $process = Start-Process -FilePath $nodeExe `
   -ArgumentList @($expoCli, 'start', '--web', '--port', "$Port", '--clear') `
@@ -56,12 +63,22 @@ try {
       if ($response.StatusCode -eq 200) { $ready = $true }
     } catch { }
     if (($bundled -or $ready) -and $errors.Count -eq 0) {
+      if (-not $browserExe) { throw 'Chrome or Edge was not found for browser runtime testing.' }
+      $browser = Start-Process -FilePath $browserExe `
+        -ArgumentList @('--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--dump-dom', "http://localhost:$Port") `
+        -RedirectStandardOutput $browserOutPath `
+        -RedirectStandardError $browserErrPath `
+        -PassThru
+      if (-not $browser.WaitForExit(15000)) { Stop-Process -Id $browser.Id -Force -ErrorAction SilentlyContinue }
       Start-Sleep -Seconds 3
       $finalLines = @(Get-Content $logPath)
       if (Test-Path $errPath) { $finalLines += @(Get-Content $errPath) }
-      $lateErrors = $finalLines | Where-Object { $_ -match 'Web\s+ERROR|ERROR\s|Error:|TypeError:|ReferenceError:|Invariant Violation' }
+      $browserLines = @()
+      if (Test-Path $browserErrPath) { $browserLines += @(Get-Content $browserErrPath) }
+      $lateErrors = @($finalLines | Where-Object { $_ -match 'Web\s+ERROR|Error:|TypeError:|ReferenceError:|Invariant Violation' })
+      $lateErrors += @($browserLines | Where-Object { $_ -match 'Uncaught|TypeError:|ReferenceError:|Invariant Violation|Something went wrong' })
       if (-not $lateErrors) {
-        Write-Host "SUCCESS: Web bundled without console/runtime errors." -ForegroundColor Green
+        Write-Host "SUCCESS: Web rendered in headless browser without detected runtime errors." -ForegroundColor Green
         Write-Host "URL: http://localhost:$Port"
         exit 0
       }

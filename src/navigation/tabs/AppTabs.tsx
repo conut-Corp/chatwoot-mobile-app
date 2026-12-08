@@ -24,6 +24,7 @@ import { LayoutChangeCover } from './LayoutChangeCover';
 import { GlassToastHost } from '@/components-next/toast';
 import { InAppCallScreen } from '@/screens/call';
 import { Tabs } from './Tabs';
+import { IS_WEB_PREVIEW } from '@/config/webPreview';
 
 export type TabParamList = {
   Conversations: undefined;
@@ -125,7 +126,7 @@ export const AppTabs = () => {
         </Stack.Navigator>
         <SideColumnDivider />
         <LayoutChangeCover />
-        <InAppCallScreen />
+        {!IS_WEB_PREVIEW && <InAppCallScreen />}
         <GlassToastHost />
       </View>
     );

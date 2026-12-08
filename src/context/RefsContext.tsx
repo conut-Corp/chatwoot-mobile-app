@@ -1,5 +1,5 @@
 import React, { useMemo, useRef } from 'react';
-import PagerView from 'react-native-pager-view';
+import PagerView from '@/components/PagerView';
 import { FlashListRef } from '@shopify/flash-list';
 import { Message } from '@/types';
 import type { SheetRef } from '@/components-next/common/sheet/Sheet';
