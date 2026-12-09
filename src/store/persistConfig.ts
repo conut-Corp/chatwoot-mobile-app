@@ -6,6 +6,10 @@ import authSlice from '@/store/auth/authSlice';
 import settingsSlice from '@/store/settings/settingsSlice';
 import { repairPersistedWebSocketUrl } from '@/store/settings/settingsUtils';
 import { IS_WEB_PREVIEW } from '@/config/webPreview';
+import {
+  DEV_HOME_PREVIEW_ENABLED,
+  DEV_HOME_PREVIEW_TOKEN,
+} from '@/config/devHomePreview';
 
 export const ROOT_PERSIST_KEY = 'Root';
 export const ROOT_PERSIST_VERSION = 2;
@@ -59,6 +63,10 @@ const readSliceFromRoot = async (key: SessionSlice) => {
   }
 };
 
+const isDevPreviewAuthState = (key: SessionSlice, state: unknown) =>
+  key === 'auth' &&
+  (state as { accessToken?: string } | undefined)?.accessToken === DEV_HOME_PREVIEW_TOKEN;
+
 export const withoutSessionSlices = <T extends Record<string, unknown>>(state: T) => {
   const rest: Record<string, unknown> = { ...state };
   SESSION_SLICES.forEach(key => delete rest[key]);
@@ -78,10 +86,19 @@ const persistSessionReducer = <S>(
     {
       key,
       storage: AsyncStorage,
-      getStoredState: async config =>
-        (IS_WEB_PREVIEW && key === 'auth'
-          ? undefined
-          : ((await getStoredState(config)) ?? (await readSliceFromRoot(key)))) as PersistedState,
+      getStoredState: async config => {
+        if ((IS_WEB_PREVIEW || DEV_HOME_PREVIEW_ENABLED) && key === 'auth') {
+          return undefined;
+        }
+
+        const storedState = await getStoredState(config);
+        if (isDevPreviewAuthState(key, storedState)) return undefined;
+
+        const fallbackState = await readSliceFromRoot(key);
+        return (isDevPreviewAuthState(key, fallbackState)
+          ? storedState
+          : (storedState ?? fallbackState)) as PersistedState;
+      },
       migrate: async state => (state ? (repair(state as S) as S & PersistedState) : state),
     },
     reducer,

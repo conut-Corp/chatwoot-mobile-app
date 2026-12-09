@@ -42,6 +42,7 @@
     "CREATE_ACCOUNT": "Create new account",
     "SETTINGS": "Settings",
     "CHANGE_LANGUAGE": "Change language",
+    "DEV_HOME_PREVIEW": "Open Home (Dev Preview)",
     "TERMS": "Terms & Conditions",
     "CHANGE_URL": "Change URL",
     "MFA_SETUP_REQUIRED": {

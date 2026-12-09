@@ -4,6 +4,10 @@ import { User } from '@/types/User';
 import type { WorkPreferences } from '@/types/common/AvailabilityStatus';
 import { AuthHeaders, VerificationChannel } from './authTypes';
 import { IS_WEB_PREVIEW } from '@/config/webPreview';
+import {
+  DEV_HOME_PREVIEW_TOKEN,
+  DEV_HOME_PREVIEW_ENABLED,
+} from '@/config/devHomePreview';
 export interface AuthState {
   user: User | null;
   accessToken: string | null;
@@ -50,38 +54,53 @@ const previewUser: User = {
   type: 'user',
 };
 
-const initialState: AuthState = {
-  user: IS_WEB_PREVIEW ? previewUser : null,
-  accessToken: IS_WEB_PREVIEW ? 'web-preview-token' : null,
+const emptyAuthState = (): AuthState => ({
+  user: null,
+  accessToken: null,
   uiFlags: {
     isLoggingIn: false,
     isResettingPassword: false,
     isVerifyingMfa: false,
   },
-  headers: IS_WEB_PREVIEW
-    ? { 'access-token': '', uid: previewUser.email, client: 'web-preview' }
-    : null,
+  headers: null,
   error: null,
   mfaToken: null,
   verificationChannel: null,
-};
+});
+
+const initialState: AuthState = IS_WEB_PREVIEW
+  ? {
+      ...emptyAuthState(),
+      user: previewUser,
+      accessToken: 'web-preview-token',
+      headers: { 'access-token': '', uid: previewUser.email, client: 'web-preview' },
+    }
+  : emptyAuthState();
 export const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    logout: () => initialState,
-    resetAuth: state => {
-      state.user = null;
-      state.accessToken = null;
-      state.headers = null;
+    logout: () => emptyAuthState(),
+    enterDevHomePreview: state => {
+      if (!DEV_HOME_PREVIEW_ENABLED) return;
+      state.user = previewUser;
+      state.accessToken = DEV_HOME_PREVIEW_TOKEN;
+      state.headers = {
+        'access-token': DEV_HOME_PREVIEW_TOKEN,
+        uid: previewUser.email,
+        client: 'dev-home-preview',
+      };
+      state.error = null;
       state.mfaToken = null;
       state.verificationChannel = null;
-      state.error = null;
       state.uiFlags = {
         isLoggingIn: false,
         isResettingPassword: false,
         isVerifyingMfa: false,
       };
+    },
+    resetAuth: state => {
+      Object.assign(state, emptyAuthState());
     },
     clearAuthError: state => {
       state.error = null;
@@ -272,6 +291,7 @@ export const authSlice = createSlice({
 });
 export const {
   logout,
+  enterDevHomePreview,
   setAccount,
   resetAuth,
   setCurrentUserAvailability,

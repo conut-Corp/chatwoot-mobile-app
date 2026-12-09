@@ -40,6 +40,7 @@ import { runCallReadiness } from '@/screens/call/utils/callReadiness';
 import { RESULTS, checkNotifications, requestNotifications } from 'react-native-permissions';
 import { CustomTabBar } from './CustomTabBar';
 import { IS_WEB_PREVIEW } from '@/config/webPreview';
+import { DEV_HOME_PREVIEW_ENABLED } from '@/config/devHomePreview';
 
 const Tab = createBottomTabNavigator();
 
@@ -58,7 +59,7 @@ export const Tabs = () => {
   const webSocketUrl = useAppSelector(selectWebSocketUrl);
 
   useEffect(() => {
-    if (IS_WEB_PREVIEW) return;
+    if (IS_WEB_PREVIEW || DEV_HOME_PREVIEW_ENABLED) return;
     // Here is the place we are loading all the data for the app first time first time or user switches account
     dispatch(authActions.getProfile());
     const inboxesLoaded = dispatch(inboxActions.fetchInboxes());
@@ -115,7 +116,7 @@ export const Tabs = () => {
   // cross-account push switch while the tabs stay mounted (mount is handled above).
   const isInitialAccountMount = useRef(true);
   useEffect(() => {
-    if (IS_WEB_PREVIEW) return;
+    if (IS_WEB_PREVIEW || DEV_HOME_PREVIEW_ENABLED) return;
     if (isInitialAccountMount.current) {
       isInitialAccountMount.current = false;
       return;
@@ -130,7 +131,7 @@ export const Tabs = () => {
   }, [accountId]);
 
   useEffect(() => {
-    if (IS_WEB_PREVIEW) return;
+    if (IS_WEB_PREVIEW || DEV_HOME_PREVIEW_ENABLED) return;
     dispatch(settingsActions.getChatwootVersion({ installationUrl: installationUrl }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [installationUrl]);

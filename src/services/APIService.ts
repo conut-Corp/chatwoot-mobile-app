@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 import { getStore } from '@/store/storeAccessor';
 import I18n from '@/i18n';
 import { showToast } from '@/utils/toastUtils';
+import { DEV_HOME_PREVIEW_ENABLED, DEV_HOME_PREVIEW_TOKEN } from '@/config/devHomePreview';
 
 const nonAccountRoutes = [
   'profile',
@@ -130,7 +131,12 @@ class APIService {
         }
         if (error.response?.status === 401) {
           const store = getStore();
-          store.dispatch({ type: 'auth/logout' });
+          const isDevHomePreview =
+            DEV_HOME_PREVIEW_ENABLED &&
+            store.getState().auth.accessToken === DEV_HOME_PREVIEW_TOKEN;
+          if (!isDevHomePreview) {
+            store.dispatch({ type: 'auth/logout' });
+          }
         } else {
           const quiet = (error.config as AccountScopedRequestConfig | undefined)?.quietStatuses;
           if (!quiet?.includes(error.response?.status ?? -1)) {
