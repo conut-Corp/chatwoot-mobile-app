@@ -9,7 +9,7 @@ import { EMAIL_REGEX } from '@/constants';
 import { EyeIcon, EyeSlash, LockIcon } from '@/svg-icons';
 import { tailwind } from '@/theme';
 import i18n from '@/i18n';
-import { resetAuth } from '@/store/auth/authSlice';
+import { enterDevHomePreview, resetAuth } from '@/store/auth/authSlice';
 import { authActions } from '@/store/auth/authActions';
 import { useAppDispatch, useAppSelector } from '@/hooks';
 
@@ -25,6 +25,7 @@ import { setLocale } from '@/store/settings/settingsSlice';
 import { useRefsContext } from '@/context/RefsContext';
 import { SsoUtils } from '@/utils/ssoUtils';
 import { showMfaSetupRequiredAlert } from './utils/mfaSetupRequiredAlert';
+import { DEV_HOME_PREVIEW_ENABLED } from '@/config/devHomePreview';
 
 type FormData = {
   email: string;
@@ -60,7 +61,9 @@ const LoginScreen = () => {
   }, [activeLocale]);
 
   useEffect(() => {
-    dispatch(resetAuth());
+    if (!DEV_HOME_PREVIEW_ENABLED) {
+      dispatch(resetAuth());
+    }
     if (!installationUrl) {
       navigation.navigate('ConfigureURL' as never);
     }
@@ -105,6 +108,10 @@ const LoginScreen = () => {
 
   const onChangeLanguage = (locale: string) => {
     dispatch(setLocale(locale));
+  };
+
+  const openDevHomePreview = () => {
+    dispatch(enterDevHomePreview());
   };
 
   const handleSsoLogin = async () => {
@@ -286,6 +293,16 @@ const LoginScreen = () => {
               {i18n.t('LOGIN.CHANGE_LANGUAGE')}
             </Animated.Text>
           </Pressable>
+          {DEV_HOME_PREVIEW_ENABLED && (
+            <Pressable
+              testID="dev-home-preview"
+              style={tailwind.style('flex-row justify-center items-center mt-6')}
+              onPress={openDevHomePreview}>
+              <Animated.Text style={tailwind.style('text-xs text-blue-800')}>
+                {i18n.t('LOGIN.DEV_HOME_PREVIEW')}
+              </Animated.Text>
+            </Pressable>
+          )}
         </KeyboardAwareScrollView>
       </View>
       <Sheet ref={languagesModalSheetRef} detents={[0.7]} scrollable>

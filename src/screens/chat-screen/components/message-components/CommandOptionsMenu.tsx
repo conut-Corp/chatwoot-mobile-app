@@ -8,7 +8,7 @@ import {
   errorCodes as documentPickerErrorCodes,
   isErrorWithCode,
   type DocumentPickerResponse,
-} from '@react-native-documents/picker';
+} from '@/utils/documentPicker';
 import { Asset, launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { PERMISSIONS, request, RESULTS } from 'react-native-permissions';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';

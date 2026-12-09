@@ -12,6 +12,7 @@ import { selectCurrentUserAccountId } from '@/store/auth/authSelectors';
 import { isVoiceCallEnabled } from '@/utils/inboxUtils';
 import { applyPendingCallAction } from '@/services/voice/callSessionCore';
 import { systemCall, systemEndReason } from '@/services/voice/systemCall';
+import { IS_WEB_PREVIEW } from '@/config/webPreview';
 import actionCableConnector from '@/utils/actionCable';
 import {
   type CallPushPayload,
@@ -29,6 +30,7 @@ export const useRingingSync = () => {
   const accountId = useAppSelector(selectCurrentUserAccountId);
 
   const syncRinging = useCallback(() => {
+    if (IS_WEB_PREVIEW) return;
     applyPendingCallAction().catch(() => {});
     if (!selectAllInboxes(store.getState()).some(isVoiceCallEnabled)) return;
     if (syncing) {
@@ -55,6 +57,7 @@ export const useRingingSync = () => {
   }, [dispatch]);
 
   useEffect(() => {
+    if (IS_WEB_PREVIEW) return;
     syncRinging();
     let previous = AppState.currentState;
     const subscription = AppState.addEventListener('change', next => {
@@ -66,12 +69,15 @@ export const useRingingSync = () => {
   }, [syncRinging]);
 
   useEffect(() => {
+    if (IS_WEB_PREVIEW) return;
     if (hasCallingInbox) syncRinging();
   }, [accountId, hasCallingInbox, syncRinging]);
 
   // Cross-account rings bypass the account-scoped fetch.
   useEffect(
-    () =>
+    () => {
+      if (IS_WEB_PREVIEW) return undefined;
+      return (
       onMessage(getMessaging(), async message => {
         const data = message.data as CallPushPayload | undefined;
         if (isCallCancelPush(data) && data?.call_id) {
@@ -100,7 +106,9 @@ export const useRingingSync = () => {
           return;
         }
         syncRinging();
-      }),
+      })
+      );
+    },
     [dispatch, syncRinging],
   );
 

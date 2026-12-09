@@ -1,0 +1,39 @@
+﻿{
+    "collectedAt":  "2026-12-09T19:36:42.8905295+07:00",
+    "projectRoot":  "D:\\PROJECT_AGENTIC_WORK\\chatwoot-mobile-app",
+    "outputDir":  "D:\\PROJECT_AGENTIC_WORK\\chatwoot-mobile-app\\PLAN-FIX-BUGS",
+    "tools":  {
+                  "adb":  "C:\\Users\\Admin\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
+                  "javaHome":  "C:\\Program Files\\Microsoft\\jdk-17.0.21.103-hotspot",
+                  "androidHome":  "C:\\Users\\Admin\\AppData\\Local\\Android\\Sdk",
+                  "nodePath":  "D:\\PROJECT_AGENTIC_WORK\\chatwoot-mobile-app\\node_modules"
+              },
+    "device":  {
+                   "serial":  "emulator-5554",
+                   "model":  "sdk_gphone16k_x86_64",
+                   "abi":  "x86_64",
+                   "abilist":  "x86_64,arm64-v8a",
+                   "apiLevel":  "37"
+               },
+    "lockfiles":  [
+                      {
+                          "name":  "pnpm-lock.yaml",
+                          "exists":  true
+                      },
+                      {
+                          "name":  "yarn.lock",
+                          "exists":  false
+                      },
+                      {
+                          "name":  "package-lock.json",
+                          "exists":  false
+                      }
+                  ],
+    "files":  {
+                  "packageJson":  true,
+                  "gradleWrapper":  true,
+                  "npmrc":  true,
+                  "metroConfig":  true
+              },
+    "note":  "Read-only preflight. This script does not install, build, clean, delete, or modify source files."
+}

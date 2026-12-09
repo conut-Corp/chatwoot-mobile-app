@@ -1,6 +1,6 @@
 import { useTailwind } from '@/theme/useTailwind';
 import { useEffect, useRef } from 'react';
-import PagerView, { PagerViewOnPageSelectedEvent } from 'react-native-pager-view';
+import PagerView, { PagerViewOnPageSelectedEvent } from '@/components/PagerView';
 import Animated, { runOnJS, useSharedValue } from 'react-native-reanimated';
 import { SlaPillVisibilityContext } from './SlaPillVisibility';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

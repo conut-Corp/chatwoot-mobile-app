@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "runId": "<yyyyMMdd-HHmmss>",
+  "project": "<project-slug>",
+  "projectRoot": "<absolute-project-root>",
+  "timestamp": "<ISO-8601>",
+  "status": "planned",
+  "stage": "DISCOVERED",
+  "worker": "<worker-id>",
+  "device": {
+    "serial": "<adb-serial>",
+    "model": "<model>",
+    "abi": "<x86_64-or-arm64-v8a>",
+    "apiLevel": "<api-level>"
+  },
+  "build": {
+    "variant": "debug",
+    "applicationId": "<application-id>",
+    "apk": "<absolute-apk-path>",
+    "sha256": "",
+    "gradleExitCode": null
+  },
+  "runtime": {
+    "metroRequired": true,
+    "metroPort": 8081,
+    "metroPid": null,
+    "bundleStatus": "unknown",
+    "activityForeground": false,
+    "fatalCrash": false
+  },
+  "evidence": [],
+  "cacheBackups": [],
+  "sourceChanges": [],
+  "knownLimitations": [],
+  "nextActions": [],
+  "sensitivity": "confidential-no-secrets"
+}
+

@@ -16,7 +16,9 @@ type AppErrorBoundaryProps = {
  * one screen does not require the user to relaunch.
  */
 export const AppErrorBoundary = ({ children }: AppErrorBoundaryProps) => (
-  <ErrorBoundary fallback={({ resetError }) => <FallbackContent resetError={resetError} />}>
+  <ErrorBoundary
+    onError={error => console.error('[AppErrorBoundary]', error)}
+    fallback={({ resetError }) => <FallbackContent resetError={resetError} />}>
     {children}
   </ErrorBoundary>
 );

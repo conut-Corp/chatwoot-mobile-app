@@ -1,0 +1,35 @@
+flowchart TD
+    A[Clone source and preserve worktree] --> B[Read repo plan and team instructions]
+    B --> C[Detect package manager and Gradle wrapper]
+    C --> D[Preflight JDK Android SDK Node ADB]
+    D --> E[Select online emulator and read ABI]
+    E --> F{Competing pnpm Gradle Ninja process?}
+    F -- Yes --> G[Stop or wait for owned process; do not race]
+    G --> F
+    F -- No --> H[Install or verify dependencies]
+    H --> I[Verify node_modules and virtual-store roots]
+    I --> J[Regenerate Expo/RN autolinking]
+    J --> K{Generated paths stale?}
+    K -- Yes --> L[Backup generated state and reset only stale cache]
+    L --> J
+    K -- No --> M[Inspect android/app/.cxx]
+    M --> N{CMake cache stale?}
+    N -- Yes --> O[Move .cxx to timestamped backup]
+    O --> P[Build one ABI with Gradle]
+    N -- No --> P
+    P --> Q{BUILD SUCCESSFUL and exit 0?}
+    Q -- No --> R[Classify Gradle/CMake/dependency error]
+    R --> H
+    Q -- Yes --> S[Validate APK path package SDK and SHA]
+    S --> T[Install APK with adb]
+    T --> U[Launch and verify foreground Activity]
+    U --> V{Debug APK needs Metro?}
+    V -- Yes --> W[Start one Metro and adb reverse 8081]
+    W --> X[Reload app and capture logcat]
+    X --> Y{Bundle done and no crash?}
+    Y -- No --> Z[Classify Metro/JS/runtime error]
+    Z --> W
+    Y -- Yes --> AA[Save report screenshot and state]
+    V -- No --> AA
+    AA --> AB[Update curated memory and handoff]
+
