@@ -1,0 +1,150 @@
+version: "1.0"
+workflow_id: android-build-success-on-emulator
+purpose: Build, install, launch and runtime-verify an Android app on a connected emulator.
+inputs:
+  projectRoot: required
+  outputDir: "<projectRoot>\\PLAN-FIX-BUGS"
+  deviceSerial: detect_from_adb
+  targetAbi: detect_from_emulator
+  variant: debug
+  applicationId: detect_from_manifest_or_aapt2
+  mainActivity: detect_from_manifest_or_dumpsys
+policy:
+  preserve_user_changes: true
+  allow_git_reset_hard: false
+  allow_broad_delete: false
+  parallel_heavy_tasks: false
+  backup_generated_cache_before_move: true
+  raw_secrets_in_memory: false
+  success_requires_exit_code_zero: true
+states:
+  - DISCOVERED
+  - PREFLIGHT_PASS
+  - DEPENDENCIES_READY
+  - AUTOLINKING_SYNCED
+  - NATIVE_CACHE_READY
+  - APK_BUILT
+  - APK_VALIDATED
+  - INSTALLED
+  - JS_RUNTIME_VERIFIED
+  - HANDOFF_WRITTEN
+  - BLOCKED_WITH_EVIDENCE
+steps:
+  - id: intake
+    state: DISCOVERED
+    actor: coordinator
+    actions:
+      - read_repo_plan_and_team_instructions
+      - capture_git_status
+      - detect_package_manager_lockfile_gradle_wrapper
+    evidence:
+      - git_status.log
+      - repo_inventory.json
+    gate: project_and_scope_are_known
+  - id: preflight
+    state: PREFLIGHT_PASS
+    actor: investigator
+    actions:
+      - verify_jdk_android_sdk_node_package_manager
+      - list_adb_devices
+      - select_online_device
+      - read_ro_product_cpu_abilist
+      - inspect_active_pnpm_gradle_ninja_processes
+    evidence:
+      - preflight.json
+      - process-snapshot.txt
+    gate: one_online_device_and_no_competing_heavy_build
+  - id: dependencies
+    state: DEPENDENCIES_READY
+    actor: fixer
+    actions:
+      - install_using_existing_lockfile
+      - verify_root_package_links
+      - compare_current_virtual_store_with_generated_paths
+    evidence:
+      - dependency-install.log
+      - dependency-resolution.json
+    gate: all_required_packages_resolve_from_one_current_layout
+  - id: autolinking
+    state: AUTOLINKING_SYNCED
+    actor: fixer
+    commands:
+      - "gradlew :app:generateAutolinkingPackageList --rerun-tasks --no-daemon --console=plain"
+      - "gradlew :app:generateAutolinkingNewArchitectureFiles --rerun-tasks --no-daemon --console=plain"
+    evidence:
+      - regen-autolinking.log
+    gate: generated_autolinking_has_no_stale_absolute_paths
+  - id: native_cache
+    state: NATIVE_CACHE_READY
+    actor: fixer
+    actions:
+      - inspect_android_app_cxx_for_stale_paths
+      - move_only_verified_stale_cache_to_timestamped_backup
+      - write_cache_reset_manifest
+    evidence:
+      - cxx-cache-reset.json
+      - cache-backup-directory
+    gate: cmake_cache_is_current_or_regenerated
+  - id: gradle_build
+    state: APK_BUILT
+    actor: fixer
+    command_template: "gradlew app:assemble<Variant> -x lint -x test --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=<targetAbi>"
+    evidence:
+      - assemble.log
+    gate: "BUILD SUCCESSFUL and exitCode == 0"
+  - id: apk_validation
+    state: APK_VALIDATED
+    actor: verifier
+    actions:
+      - locate_variant_apk
+      - compute_sha256
+      - inspect_aapt2_badging
+      - verify_target_abi_native_libs
+    evidence:
+      - apk-metadata.txt
+      - apk-sha256.txt
+    gate: package_version_sdk_and_abi_match_inputs
+  - id: install_launch
+    state: INSTALLED
+    actor: verifier
+    commands:
+      - "adb -s <deviceSerial> install -r <apk>"
+      - "adb -s <deviceSerial> shell pm path <applicationId>"
+      - "adb -s <deviceSerial> shell monkey -p <applicationId> 1"
+      - "adb -s <deviceSerial> shell dumpsys activity activities"
+    evidence:
+      - install-launch.log
+    gate: install_success_and_main_activity_foreground
+  - id: runtime
+    state: JS_RUNTIME_VERIFIED
+    actor: verifier
+    when: debug_or_metro_required
+    actions:
+      - start_one_metro_process
+      - adb_reverse_8081
+      - clear_logcat_force_stop_and_launch
+      - wait_for_android_bundle_done
+      - capture_logcat_and_screenshot
+    evidence:
+      - metro.log
+      - runtime-logcat.txt
+      - emulator-screenshot.png
+    gate: no_js_load_failure_http_500_or_fatal_exception
+  - id: handoff
+    state: HANDOFF_WRITTEN
+    actor: coordinator
+    actions:
+      - write_build_report_from_template
+      - write_run_state_json
+      - update_curated_memory_index
+      - list_known_limitations_and_next_actions
+    evidence:
+      - BUILD_REPORT.md
+      - RUN_STATE.json
+    gate: evidence_paths_and_hash_are_present
+failure_policy:
+  - classify_by_layer_before_fixing
+  - preserve_user_changes
+  - create_new_timestamped_log_after_each_retry
+  - mark_blocked_with_evidence_if_external_input_is_required
+
